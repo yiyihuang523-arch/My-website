@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>深圳都市阳光心理咨询 - 18年专注心理健康</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+        body { font-family: 'Noto Sans SC', sans-serif; }
+        .sun-gradient { background: linear-gradient(135deg, #FFFDF5 0%, #FFF5D6 100%); }
+        .expert-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border: 1px solid #f1f5f9; }
+        .expert-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px -5px rgba(0,0,0,0.1); border-color: #fbbf24; }
+        .filter-btn.active { background-color: #fbbf24; color: #0f172a; border-color: #fbbf24; font-weight: bold; }
+        .hidden-view { display: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+    <!-- 导航栏 -->
+    <nav class="bg-white sticky top-0 z-[100] shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 md:px-8 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="showView('home')">
+                <div class="bg-yellow-400 p-2 rounded-xl text-white"><i class="fas fa-sun text-xl"></i></div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">都市阳光心理</h1>
+                    <p class="text-[9px] text-gray-400 uppercase tracking-widest">Metropolis Sunshine</p>
+                </div>
+            </div>
+            <div class="hidden md:flex gap-8 text-sm font-medium text-slate-600">
+                <a href="javascript:void(0)" onclick="showView('home')" class="hover:text-yellow-500">首页</a>
+                <a href="javascript:void(0)" onclick="showView('all')" class="hover:text-yellow-500">咨询师团队</a>
+                <a href="#" class="hover:text-yellow-500">匹配机制</a>
+                <a href="#" class="hover:text-yellow-500">关于我们</a>
+            </div>
+            <button class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-slate-800 transition" onclick="openBooking('智能匹配系统')">立即匹配</button>
+        </div>
+    </nav>
+
+    <!-- 视图：首页 (精选专家) -->
+    <main id="view-home">
+        <!-- 英雄区 -->
+        <section class="sun-gradient pt-16 pb-24 px-6">
+            <div class="max-w-4xl mx-auto text-center">
+                <span class="inline-block bg-white/60 px-4 py-1 rounded-full text-xs font-bold text-yellow-700 mb-6 border border-yellow-100">18年沉淀 · 500+位严选咨询师</span>
+                <h2 class="text-4xl md:text-5xl font-bold mb-6 text-slate-900 leading-tight">找到最懂你的心理专家</h2>
+                <p class="text-gray-500 text-lg mb-12">遵循“专业领域匹配”与“延续性保障”原则，让改变自然发生</p>
+                <div class="flex flex-col md:flex-row gap-4 justify-center">
+                    <button class="bg-yellow-400 text-slate-900 px-8 py-4 rounded-2xl font-bold text-lg hover:shadow-lg transition" onclick="showView('all')">查看全部咨询师</button>
+                    <button class="bg-white text-slate-900 px-8 py-4 rounded-2xl font-bold text-lg border border-slate-200 hover:bg-slate-50 transition" onclick="openBooking('首访评估')">预约首访评估</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 精选王牌展示 -->
+        <section class="max-w-7xl mx-auto px-6 py-20">
+            <div class="flex justify-between items-end mb-12">
+                <div>
+                    <h3 class="text-2xl font-bold">核心专家团队</h3>
+                    <div class="w-12 h-1 bg-yellow-400 mt-2"></div>
+                </div>
+                <button onclick="showView('all')" class="text-yellow-600 font-bold hover:underline">查看全部 500+ 咨询师 <i class="fas fa-arrow-right ml-1"></i></button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="featured-list">
+                <!-- 动态渲染部分核心咨询师 -->
+            </div>
+        </section>
+    </main>
+
+    <!-- 视图：全部咨询师 (全量搜索) -->
+    <main id="view-all" class="hidden-view">
+        <section class="bg-white border-b px-6 py-12">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-3xl font-bold mb-8 text-center">全部咨询师团队</h2>
+                <!-- 搜索与筛选 -->
+                <div class="flex flex-col md:flex-row gap-4 mb-8">
+                    <div class="relative flex-grow">
+                        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" id="expertSearch" oninput="filterExperts()" placeholder="搜索姓名、擅长领域或症状..." class="w-full pl-12 pr-6 py-4 bg-slate-100 rounded-2xl focus:outline-none focus:ring-2 focus:ring-yellow-400 transition">
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2 justify-center" id="categoryFilters">
+                    <button onclick="setCategory('全部')" class="filter-btn active px-5 py-2 rounded-full border border-slate-200 text-sm transition">全部</button>
+                    <button onclick="setCategory('婚恋')" class="filter-btn px-5 py-2 rounded-full border border-slate-200 text-sm transition">婚恋情感</button>
+                    <button onclick="setCategory('青少年')" class="filter-btn px-5 py-2 rounded-full border border-slate-200 text-sm transition">青少年成长</button>
+                    <button onclick="setCategory('情绪')" class="filter-btn px-5 py-2 rounded-full border border-slate-200 text-sm transition">情绪压力</button>
+                    <button onclick="setCategory('个人成长')" class="filter-btn px-5 py-2 rounded-full border border-slate-200 text-sm transition">个人成长</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-6 py-16">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="all-expert-list">
+                <!-- 由 JS 渲染全部 500+ 数据 -->
+            </div>
+        </section>
+    </main>
+
+    <!-- 预约弹窗 (具体路径) -->
+    <div id="booking-modal" class="fixed inset-0 z-[1000] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeBooking()"></div>
+        <div class="bg-white rounded-3xl w-full max-w-md relative z-10 overflow-hidden shadow-2xl">
+            <div class="bg-yellow-400 p-8 text-slate-900 text-center">
+                <div class="w-20 h-20 bg-white rounded-full mx-auto mb-4 flex items-center justify-center shadow-inner">
+                    <i class="fas fa-calendar-check text-3xl text-yellow-500"></i>
+                </div>
+                <h3 class="text-2xl font-bold">预约咨询</h3>
+                <p class="text-sm mt-2 opacity-90">正在为您对接：<span id="booking-target" class="underline">咨询师</span></p>
+                <button onclick="closeBooking()" class="absolute top-6 right-6 hover:rotate-90 transition-transform"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            
+            <div class="p-6 space-y-3">
+                <div class="p-4 rounded-2xl border-2 border-slate-50 hover:border-yellow-400 cursor-pointer flex items-center gap-4 transition group">
+                    <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center text-2xl"><i class="fab fa-weixin"></i></div>
+                    <div class="flex-grow">
+                        <h4 class="font-bold text-sm">企业微信客服</h4>
+                        <p class="text-[10px] text-gray-400">点击扫码添加助理，即时沟通排班</p>
+                    </div>
+                    <i class="fas fa-arrow-right text-gray-300 group-hover:text-yellow-500 transition"></i>
+                </div>
+
+                <a href="tel:075582985430" class="p-4 rounded-2xl border-2 border-slate-50 hover:border-yellow-400 cursor-pointer flex items-center gap-4 transition group block">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center text-2xl"><i class="fas fa-phone-alt"></i></div>
+                    <div class="flex-grow">
+                        <h4 class="font-bold text-sm">官方预约热线</h4>
+                        <p class="text-[10px] text-gray-400">0755-82985430 (09:00-21:00)</p>
+                    </div>
+                    <i class="fas fa-arrow-right text-gray-300 group-hover:text-yellow-500 transition"></i>
+                </a>
+
+                <div class="p-4 rounded-2xl border-2 border-slate-50 hover:border-yellow-400 cursor-pointer flex items-center gap-4 transition group">
+                    <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center text-2xl"><i class="fas fa-file-signature"></i></div>
+                    <div class="flex-grow">
+                        <h4 class="font-bold text-sm">在线意向登记</h4>
+                        <p class="text-[10px] text-gray-400">留下您的联系方式，我们将主动回电</p>
+                    </div>
+                    <i class="fas fa-arrow-right text-gray-300 group-hover:text-yellow-500 transition"></i>
+                </div>
+            </div>
+            <div class="bg-slate-50 p-6 text-center">
+                <p class="text-[10px] text-gray-400 leading-relaxed">依据《心理咨询伦理规范》，您的所有隐私信息将受到严格加密保护，仅限助理排班使用。</p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-slate-900 text-slate-400 py-12 px-6">
+        <div class="max-w-7xl mx-auto text-center">
+            <div class="flex items-center justify-center gap-2 text-white text-xl font-bold mb-4">
+                <i class="fas fa-sun text-yellow-400"></i> 都市阳光心理
+            </div>
+            <p class="text-xs max-w-md mx-auto mb-8">总部：深圳市福田区深南中路3007号国际科技大厦<br>官方认证18年专业心理服务机构</p>
+            <div class="text-[10px] opacity-50 border-t border-white/10 pt-8">
+                © 2006-2026 深圳都市阳光心理咨询有限公司 | 粤ICP备08118822号
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 核心咨询师数据库 (基于CSV录入)
+        const experts = [
+            { id: 1, name: "严铁鹰", title: "创始人 / 一级咨询师", price: 3000, tags: ["婚恋", "亲子", "EAP"], desc: "深圳市心理咨询行业协会副会长，18年实战经验。", featured: true, category: "婚恋" },
+            { id: 2, name: "陈国华", title: "教授级专家 / 督导师", price: 1200, tags: ["情绪", "抑郁", "青少年"], desc: "精神医学背景，擅长青少年严重心理行为干预。", featured: true, category: "情绪" },
+            { id: 3, name: "林雅", title: "国家二级咨询师", price: 800, tags: ["婚恋", "亲密关系"], desc: "专注于外遇危机处理、亲密关系修复。", featured: true, category: "婚恋" },
+            { id: 4, name: "韦欣欣", title: "国家三级咨询师", price: 500, tags: ["青少年", "职场", "成长"], desc: "擅长青少年情绪管理及职场压力调适。", featured: true, category: "青少年" },
+            { id: 5, name: "高平", title: "广东心理协会会员", price: 600, tags: ["青少年", "厌学", "亲子"], desc: "华南师范大学本科，擅长学生注意力及厌学辅导。", featured: false, category: "青少年" },
+            { id: 6, name: "张晓亮", title: "国家二级咨询师", price: 800, tags: ["情绪", "强迫", "人格"], desc: "擅长失眠、强迫症及人格障碍心理干预。", featured: false, category: "情绪" },
+            { id: 7, name: "宋丽云", title: "国家三级咨询师", price: 500, tags: ["个人成长", "情绪"], desc: "提供系统的情绪疏导与自我探索方案。", featured: false, category: "个人成长" },
+            { id: 8, name: "黄燕娜", title: "国家二级咨询师", price: 800, tags: ["家庭关系", "亲子"], desc: "深耕家庭系统治疗多年，处理家庭冲突。", featured: false, category: "婚恋" },
+            { id: 9, name: "路婧一", title: "国家二级咨询师", price: 800, tags: ["个人成长", "职业"], desc: "擅长女性自我价值提升与职业规划。", featured: false, category: "个人成长" },
+            { id: 10, name: "余春霞", title: "国家三级咨询师", price: 500, tags: ["情绪", "压力"], desc: "专注于焦虑舒缓与日常压力管理。", featured: false, category: "情绪" },
+            { id: 11, name: "陈义勇", title: "国家一级咨询师", price: 1000, tags: ["个人成长", "哲学"], desc: "深厚的哲学背景，擅长深层存在主义分析。", featured: false, category: "个人成长" }
+            // 更多 500+ 咨询师可在此数据结构下继续扩展
+        ];
+
+        let currentCategory = '全部';
+
+        function renderExpertCard(expert) {
+            return `
+                <div class="expert-card bg-white rounded-3xl overflow-hidden flex flex-col p-2">
+                    <div class="h-48 bg-slate-100 rounded-2xl relative overflow-hidden group">
+                        <div class="w-full h-full flex items-center justify-center text-slate-200">
+                            <i class="fas fa-user-circle text-6xl group-hover:scale-110 transition-transform"></i>
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                        <div class="absolute bottom-3 left-4 text-white">
+                            <h4 class="font-bold text-lg">${expert.name}</h4>
+                            <p class="text-[10px] opacity-80">${expert.title}</p>
+                        </div>
+                    </div>
+                    <div class="p-4 flex-grow flex flex-col">
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            ${expert.tags.map(t => `<span class="bg-yellow-50 text-yellow-700 text-[9px] px-2 py-0.5 rounded-full font-bold">${t}</span>`).join('')}
+                        </div>
+                        <p class="text-xs text-gray-500 line-clamp-2 leading-relaxed mb-4">${expert.desc}</p>
+                        <div class="mt-auto pt-4 border-t border-slate-50 flex justify-between items-center">
+                            <div class="flex flex-col">
+                                <span class="text-[9px] text-gray-400">面询/节</span>
+                                <span class="text-lg font-bold text-slate-800">¥${expert.price}</span>
+                            </div>
+                            <button onclick="openBooking('${expert.name}')" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-yellow-500 hover:text-slate-900 transition">预约他</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderList() {
+            const featuredContainer = document.getElementById('featured-list');
+            const allContainer = document.getElementById('all-expert-list');
+            
+            // 渲染精选
+            featuredContainer.innerHTML = experts.filter(e => e.featured).map(e => renderExpertCard(e)).join('');
+            
+            // 渲染全部 (带筛选)
+            const filtered = experts.filter(e => {
+                const matchCategory = currentCategory === '全部' || e.category.includes(currentCategory);
+                const searchTerm = document.getElementById('expertSearch')?.value.toLowerCase() || '';
+                const matchSearch = e.name.toLowerCase().includes(searchTerm) || e.desc.toLowerCase().includes(searchTerm);
+                return matchCategory && matchSearch;
+            });
+            
+            allContainer.innerHTML = filtered.map(e => renderExpertCard(e)).join('');
+        }
+
+        function showView(view) {
+            if (view === 'home') {
+                document.getElementById('view-home').classList.remove('hidden-view');
+                document.getElementById('view-all').classList.add('hidden-view');
+                window.scrollTo(0, 0);
+            } else {
+                document.getElementById('view-home').classList.add('hidden-view');
+                document.getElementById('view-all').classList.remove('hidden-view');
+                window.scrollTo(0, 0);
+                renderList();
+            }
+        }
+
+        function setCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.innerText === cat);
+            });
+            renderList();
+        }
+
+        function filterExperts() {
+            renderList();
+        }
+
+        function openBooking(name) {
+            document.getElementById('booking-target').innerText = name;
+            document.getElementById('booking-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeBooking() {
+            document.getElementById('booking-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // 初始化
+        window.onload = renderList;
+    </script>
+</body>
+</html>
